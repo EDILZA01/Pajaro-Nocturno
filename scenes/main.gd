@@ -20,16 +20,24 @@ func _ready():
 	new_game()
 
 func new_game():
-	#reset variables
+	# Reiniciar variables
 	game_running = false
 	game_over = false
 	score = 0
 	scroll = 0
-	$ScoreLabel.text = "SCORE: " + str(score)
+	
+	# --- CAMBIOS AQUÍ ---
+	$ScoreLabel.text = "PUNTAJE: " + str(score)
+	$ScoreLabel.modulate = Color.WHITE # Asegurar que es blanco
 	$GameOver.hide()
+	
+	# Asegurar que empieza de NOCHE (Luz prendida, Mundo oscuro)
+	$Bird/PointLight2D.enabled = true
+	$CanvasModulate.visible = true 
+	# --------------------
+	
 	get_tree().call_group("pipes", "queue_free")
 	pipes.clear()
-	#generate starting pipes
 	generate_pipes()
 	$Bird.reset()
 	
@@ -79,8 +87,41 @@ func generate_pipes():
 	
 func scored():
 	score += 1
-	$ScoreLabel.text = "SCORE: " + str(score)
-
+	$ScoreLabel.text = "PUNTAJE: " + str(score)
+	
+	# --- ETAPA 1: Primer amanecer tranquilo (Punto 5 a 11) ---
+	if score == 5:
+		$CanvasModulate.visible = false # Día
+		$Bird/PointLight2D.enabled = false
+	elif score == 11:
+		$CanvasModulate.visible = true  # Noche
+		$Bird/PointLight2D.enabled = true
+		
+	# --- ETAPA 2: EL EVENTO "RÁFAGA DE DÍA" (Punto 15 a 20) ---
+	# Al llegar a 15, activamos día y velocidad juntos.
+	elif score == 15:
+		# 1. Se hace de DÍA
+		$CanvasModulate.visible = false
+		$Bird/PointLight2D.enabled = false
+		# 2. Se acelera el timer
+		$PipeTimer.wait_time = 1.5  
+		$PipeTimer.start()
+		
+	# ALIVIO (Al cruzar el tubo 20, se acaba el evento)
+	elif score == 20:
+		# 1. Vuelve la NOCHE
+		$CanvasModulate.visible = true
+		$Bird/PointLight2D.enabled = true
+		# 2. Velocidad normal
+		$PipeTimer.wait_time = 3.0  
+		$PipeTimer.start()
+		
+	# --- ETAPA 3: Aceleración progresiva (Punto 21 en adelante) ---
+	elif score > 20:
+		# A partir de aquí, cada punto acelera un poquito más la noche
+		if $PipeTimer.wait_time > 1.0:
+			$PipeTimer.wait_time -= 0.1
+			$PipeTimer.start()
 func check_top():
 	if $Bird.position.y < 0:
 		$Bird.falling = true

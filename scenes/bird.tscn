@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://b6xt1pam4caki"]
+[gd_scene load_steps=9 format=3 uid="uid://b6xt1pam4caki"]
 
 [ext_resource type="Script" uid="uid://bsj4m2pw5fftg" path="res://scenes/bird.gd" id="1_jmxwj"]
 [ext_resource type="Texture2D" uid="uid://dfuofh4nwer0n" path="res://assets/bird1.png" id="2_cjltx"]
@@ -26,6 +26,19 @@ animations = [{
 radius = 18.0
 height = 52.0
 
+[sub_resource type="Gradient" id="Gradient_twsrt"]
+offsets = PackedFloat32Array(0.129771, 0.6946565, 0.740458, 0.79389316, 0.8549618, 0.99236643, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.9950885, 0.9951796, 0.9996998, 0.2, 0.9900064, 0.9577525, 0.98999566, 0.30695587, 0.9590136, 0.96192807, 0.98791635, 0.03888887, 0.9503059, 0.9539018, 0.9850721, 0, 1, 1, 1, 0.02745098, 0.044866882, 0.041578084, 0.047907636, 0.13510357)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_b7mtg"]
+gradient = SubResource("Gradient_twsrt")
+width = 600
+height = 600
+use_hdr = true
+fill = 1
+fill_from = Vector2(0.51282054, 0.50256413)
+fill_to = Vector2(0.7641026, 0.8769231)
+
 [node name="Bird" type="CharacterBody2D"]
 script = ExtResource("1_jmxwj")
 
@@ -36,3 +49,7 @@ animation = &"flying"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 rotation = 1.5708
 shape = SubResource("CapsuleShape2D_0hppq")
+
+[node name="PointLight2D" type="PointLight2D" parent="."]
+texture_filter = 3
+texture = SubResource("GradientTexture2D_b7mtg")
